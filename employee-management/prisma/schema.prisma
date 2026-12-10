@@ -1,0 +1,165 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// model Department {
+//   id        Int        @id @default(autoincrement())
+//   name      String     @unique
+//   employees Employee[]
+// }
+
+// model Employee {
+//   id     Int    @id @default(autoincrement())
+//   name   String
+//   email  String @unique
+//   salary Float
+
+//   departmentId Int
+//   department   Department @relation(fields: [departmentId], references: [id])
+
+//   profile EmployeeProfile?
+// }
+
+// model EmployeeProfile {
+//   id          Int       @id @default(autoincrement())
+//   phone       String    @unique
+//   address     String
+//   dateOfBirth DateTime?
+
+//   employeeId Int      @unique
+//   employee   Employee @relation(fields: [employeeId], references: [id])
+// }
+
+// many to many relationship
+// implici Many-to many
+
+model Employee {
+  id      Int       @id @default(autoincrement())
+  name    String
+  project Project[]
+}
+
+model Project {
+  id   Int    @id @default(autoincrement())
+  name String
+
+  employees Employee[]
+}
+
+// explicit many-to-many
+model Employee {
+  id       Int               @id @default(autoincrement())
+  name     String
+  projects EmployeeProject[]
+}
+
+model Project {
+  id        Int               @id @default(autoincrement())
+  name      String
+  employees EmployeeProject[]
+}
+
+model EmployeeProject {
+  id         Int @id @default(autoincrement())
+  employeeId Int
+  projectId  Int
+
+  assignedAt DateTime @default(now())
+  role       String
+  hours      Int?
+
+  employee Employee @relation(
+  fields:[EmployeeId],
+  reference id[]
+  )
+
+  project Project @relation(
+  fields:[projectId],
+  references id[]
+  )
+
+  @@unique([employeeId, projectId])
+}
+
+model Department {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+
+  employees Employee[]
+}
+
+model Employee {
+  id    Int    @id @default(autoincrement())
+  name  String
+  email String @unique
+
+  // One-to-One
+  profile EmployeeProfile?
+
+  // Many-to-One
+  departmentId Int
+  department   Department @relation(
+  fields: [departmentId],
+  references: [id],
+  onDelete     Restrict
+  )
+
+  // One-to-Many
+  projects EmployeeProject[]
+
+  // Self-Relation
+  managerId    Int?
+  manager   Employee? @relation(
+  "EmployeeManager",
+  fields: [managerId],
+  references   id[]
+  )
+  subordinates Employee[] @relation("EmployeeManager")
+}
+
+model EmployeeProfile {
+  id      Int    @id @default(autoincrement())
+  phone   String @unique
+  address String
+
+  employeeId Int     @unique
+  employee   Employee @relation(
+  fields: [employeeId],
+  references: [id],
+  onDelete   Cascade
+  )
+}
+
+model Project {
+  id   Int    @id @default(autoincrement())
+  name String
+
+  employees EmployeeProject[]
+}
+
+model EmployeeProject {
+  id         Int      @id @default(autoincrement())
+  employeeId Int
+  projectId  Int
+  role       String
+  assignedAt DateTime @default(now())
+
+  employee Employee @relation(
+  fields: [employeeId],
+  references: [id],
+  onDelete Cascade
+  )
+
+  project Project @relation(
+  fields: [projectId],
+  references: [id],
+  onDelete Cascade
+  )
+
+  @@unique([employeeId, projectId])
+}
